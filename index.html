@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#7F77DD">
+  <title>Avec moi — Accompagnement TCA</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #faf9f7;
+      color: #1a1a1a;
+      min-height: 100vh;
+    }
+    #app {
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 1.5rem 1.2rem 2rem;
+      min-height: 100vh;
+    }
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    h1 { font-size: 22px; font-weight: 500; margin-bottom: 6px; }
+    h2 { font-size: 18px; font-weight: 500; margin-bottom: 6px; }
+    .muted { font-size: 13px; color: #666; line-height: 1.6; }
+    .section-label { font-size: 13px; color: #666; font-weight: 500; margin: 1.2rem 0 0.5rem; }
+
+    .tag {
+      display: inline-block; font-size: 12px; padding: 5px 12px;
+      border-radius: 20px; margin: 3px; cursor: pointer;
+      border: 1px solid #ddd; color: #555; background: #fff;
+      transition: all .2s;
+    }
+    .tag.selected { background: #EEEDFE; border-color: #7F77DD; color: #3C3489; }
+
+    .btn {
+      width: 100%; padding: 13px; border-radius: 12px;
+      border: 1px solid #ddd; background: #fff;
+      font-size: 15px; color: #1a1a1a; cursor: pointer;
+      margin-top: 10px; transition: all .2s;
+    }
+    .btn:hover { background: #f5f5f5; }
+    .btn.primary { background: #7F77DD; border-color: #7F77DD; color: #fff; }
+    .btn.primary:hover { background: #534AB7; }
+
+    .card {
+      background: #fff; border: 1px solid #eee;
+      border-radius: 14px; padding: 1rem 1.2rem; margin-bottom: 12px;
+    }
+    .card-purple { background: #EEEDFE; border-color: #AFA9EC; }
+    .card-green { background: #E1F5EE; border-color: #5DCAA5; }
+    .card-accent-purple { border-left: 3px solid #7F77DD; border-radius: 0 14px 14px 0; }
+    .card-accent-green { border-left: 3px solid #1D9E75; border-radius: 0 14px 14px 0; }
+    .card-accent-pink { border-left: 3px solid #D4537E; border-radius: 0 14px 14px 0; }
+
+    .mood-row { display: flex; justify-content: space-between; margin: 1rem 0; gap: 6px; }
+    .mood-btn {
+      flex: 1; padding: 10px 0; font-size: 22px;
+      border: 1px solid #eee; border-radius: 10px;
+      background: #f9f9f9; cursor: pointer; transition: all .2s;
+    }
+    .mood-btn.selected { background: #E1F5EE; border-color: #1D9E75; }
+
+    textarea {
+      width: 100%; border: 1px solid #ddd; border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; color: #1a1a1a;
+      background: #fff; resize: none; margin-top: 6px;
+      font-family: inherit; line-height: 1.5;
+    }
+    input[type=time] {
+      border: 1px solid #ddd; border-radius: 10px;
+      padding: 8px 12px; font-size: 14px; color: #1a1a1a;
+      background: #fff; margin-top: 6px;
+    }
+
+    .nav {
+      display: flex; border-top: 1px solid #eee;
+      padding-top: 12px; margin-top: 1.5rem; gap: 4px;
+    }
+    .nav-btn {
+      flex: 1; padding: 8px 2px; font-size: 10px;
+      border: none; background: none; cursor: pointer;
+      color: #888; border-radius: 8px; transition: all .2s;
+    }
+    .nav-btn.active { color: #534AB7; background: #EEEDFE; }
+
+    .affirmation {
+      font-size: 16px; line-height: 1.6; color: #3C3489;
+      font-weight: 500;
+    }
+
+    .history-row {
+      display: flex; align-items: center; padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0; font-size: 13px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+
+    #breath-circle {
+      width: 120px; height: 120px; border-radius: 50%;
+      background: #EEEDFE; border: 2px solid #7F77DD;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 1s ease; cursor: pointer; margin: 0 auto;
+    }
+
+    .success-msg { font-size: 13px; color: #1D9E75; margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ONBOARDING -->
+  <div class="screen active" id="s-onboarding">
+    <p style="font-size:28px;margin-bottom:8px">🌿</p>
+    <h1>Bienvenue</h1>
+    <p class="muted" style="margin-bottom:1.5rem">Cette app est là pour toi. Quelques questions pour personnaliser ton espace.</p>
+
+    <p class="section-label">Quel(s) trouble(s) tu traverses ?</p>
+    <div id="tags-trouble">
+      <span class="tag" data-v="anorexie">Anorexie</span>
+      <span class="tag" data-v="boulimie">Boulimie</span>
+      <span class="tag" data-v="hyperphagie">Hyperphagie</span>
+      <span class="tag" data-v="orthorexie">Orthorexie</span>
+      <span class="tag" data-v="autre">Autre</span>
+    </div>
+
+    <p class="section-label">Depuis combien de temps ?</p>
+    <div id="tags-duree">
+      <span class="tag" data-v="recemment">Récemment</span>
+      <span class="tag" data-v="quelques-mois">Quelques mois</span>
+      <span class="tag" data-v="plusieurs-annees">Plusieurs années</span>
+    </div>
+
+    <p class="section-label">Ce dont tu as le plus besoin en ce moment</p>
+    <div id="tags-besoin">
+      <span class="tag" data-v="rassurée">Être rassurée</span>
+      <span class="tag" data-v="motivée">Me motiver</span>
+      <span class="tag" data-v="comprise">Me sentir comprise</span>
+      <span class="tag" data-v="pas-seule">Ne pas être seule</span>
+    </div>
+
+    <p class="section-label">Un mot pour décrire comment tu te sens aujourd'hui</p>
+    <textarea id="mot-jour" rows="2" placeholder="Ex : fatiguée, courageuse, perdue, vivante..."></textarea>
+
+    <button class="btn primary" onclick="startApp()" style="margin-top:1.5rem">Commencer mon parcours</button>
+  </div>
+
+  <!-- HOME -->
+  <div class="screen" id="s-home">
+    <p class="muted" id="home-date"></p>
+    <h1 style="margin:4px 0 1.2rem" id="home-greeting">Bonjour 🌿</h1>
+
+    <div class="card card-purple">
+      <p style="font-size:11px;color:#534AB7;font-weight:500;margin-bottom:8px">Message du jour</p>
+      <p class="affirmation" id="daily-msg"></p>
+    </div>
+
+    <p class="section-label">Comment tu te sens aujourd'hui ?</p>
+    <div class="mood-row">
+      <button class="mood-btn" data-mood="tres-bien" onclick="selectMood(this)">😊</button>
+      <button class="mood-btn" data-mood="bien" onclick="selectMood(this)">🙂</button>
+      <button class="mood-btn" data-mood="moyen" onclick="selectMood(this)">😐</button>
+      <button class="mood-btn" data-mood="difficile" onclick="selectMood(this)">😔</button>
+      <button class="mood-btn" data-mood="tres-difficile" onclick="selectMood(this)">😢</button>
+    </div>
+    <div id="mood-note-zone" style="display:none">
+      <textarea id="mood-note" rows="2" placeholder="Tu veux ajouter quelque chose ?"></textarea>
+      <button class="btn" style="margin-top:8px" onclick="saveMood()">Enregistrer</button>
+    </div>
+    <p class="success-msg" id="mood-saved" style="display:none">Enregistré. Merci d'avoir pris ce moment pour toi. 🌿</p>
+
+    <div class="nav">
+      <button class="nav-btn active" onclick="goTo('home')">Accueil</button>
+      <button class="nav-btn" onclick="goTo('affirmations')">Réconfort</button>
+      <button class="nav-btn" onclick="goTo('respiration')">Souffle</button>
+      <button class="nav-btn" onclick="goTo('aide')">Aide</button>
+      <button class="nav-btn" onclick="goTo('historique')">Journal</button>
+    </div>
+  </div>
+
+  <!-- AFFIRMATIONS -->
+  <div class="screen" id="s-affirmations">
+    <h1 style="margin-bottom:1rem">Espace de réconfort</h1>
+    <div class="card card-green" style="text-align:center">
+      <p style="font-size:12px;color:#0F6E56;font-weight:500;margin-bottom:12px">Affirmation du moment</p>
+      <p class="affirmation" id="affirmation-txt" style="color:#085041;text-align:center"></p>
+      <button class="btn" style="margin-top:14px;font-size:13px" onclick="newAffirmation()">Autre affirmation</button>
+    </div>
+    <p class="section-label">Heure de ton message quotidien</p>
+    <div style="display:flex;align-items:center;gap:12px">
+      <input type="time" id="notif-time" value="08:00">
+      <span class="muted">Chaque jour à cette heure</span>
+    </div>
+    <div class="nav">
+      <button class="nav-btn" onclick="goTo('home')">Accueil</button>
+      <button class="nav-btn active" onclick="goTo('affirmations')">Réconfort</button>
+      <button class="nav-btn" onclick="goTo('respiration')">Souffle</button>
+      <button class="nav-btn" onclick="goTo('aide')">Aide</button>
+      <button class="nav-btn" onclick="goTo('historique')">Journal</button>
+    </div>
+  </div>
+
+  <!-- RESPIRATION -->
+  <div class="screen" id="s-respiration">
+    <h1 style="margin-bottom:6px">Exercice de souffle</h1>
+    <p class="muted">Quand c'est trop fort, arrête-toi ici une minute.</p>
+    <div style="display:flex;flex-direction:column;align-items:center;margin:2.5rem 0">
+      <div id="breath-circle" onclick="startBreath()">
+        <span style="font-size:13px;color:#534AB7;font-weight:500" id="breath-label">Commencer</span>
+      </div>
+      <p style="margin-top:1.5rem;font-size:14px;color:#666;text-align:center" id="breath-instruction">Appuie pour démarrer</p>
+    </div>
+    <div class="nav">
+      <button class="nav-btn" onclick="goTo('home')">Accueil</button>
+      <button class="nav-btn" onclick="goTo('affirmations')">Réconfort</button>
+      <button class="nav-btn active" onclick="goTo('respiration')">Souffle</button>
+      <button class="nav-btn" onclick="goTo('aide')">Aide</button>
+      <button class="nav-btn" onclick="goTo('historique')">Journal</button>
+    </div>
+  </div>
+
+  <!-- AIDE -->
+  <div class="screen" id="s-aide">
+    <h1 style="margin-bottom:6px">Besoin d'aide ?</h1>
+    <p class="muted" style="margin-bottom:1.2rem">Tu n'es pas seule. Ces ressources sont là pour toi.</p>
+
+    <div class="card card-accent-purple">
+      <p style="font-weight:500;font-size:14px">Anorexie Boulimie Info Écoute</p>
+      <p style="font-size:24px;font-weight:500;color:#534AB7;margin:4px 0">0 810 37 27 37</p>
+      <p class="muted">Lun–Ven 9h–21h · Sam 9h–18h</p>
+    </div>
+
+    <div class="card card-accent-green">
+      <p style="font-weight:500;font-size:14px">Alliance contre les TCA</p>
+      <p class="muted">Écoute, information, orientation</p>
+      <a href="https://www.alliance-tca.fr" style="font-size:13px;color:#0F6E56">alliance-tca.fr</a>
+    </div>
+
+    <div class="card card-accent-pink">
+      <p style="font-weight:500;font-size:14px">En cas d'urgence</p>
+      <p style="font-size:24px;font-weight:500;color:#993556;margin:4px 0">15</p>
+      <p class="muted">SAMU — disponible 24h/24</p>
+    </div>
+
+    <div class="nav">
+      <button class="nav-btn" onclick="goTo('home')">Accueil</button>
+      <button class="nav-btn" onclick="goTo('affirmations')">Réconfort</button>
+      <button class="nav-btn" onclick="goTo('respiration')">Souffle</button>
+      <button class="nav-btn active" onclick="goTo('aide')">Aide</button>
+      <button class="nav-btn" onclick="goTo('historique')">Journal</button>
+    </div>
+  </div>
+
+  <!-- HISTORIQUE -->
+  <div class="screen" id="s-historique">
+    <h1 style="margin-bottom:6px">Mon journal</h1>
+    <p class="muted" style="margin-bottom:1rem">Ton chemin, jour après jour.</p>
+    <div id="history-list"></div>
+    <div class="nav">
+      <button class="nav-btn" onclick="goTo('home')">Accueil</button>
+      <button class="nav-btn" onclick="goTo('affirmations')">Réconfort</button>
+      <button class="nav-btn" onclick="goTo('respiration')">Souffle</button>
+      <button class="nav-btn" onclick="goTo('aide')">Aide</button>
+      <button class="nav-btn active" onclick="goTo('historique')">Journal</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var profile = { trouble: [], duree: '', besoin: [], mot: '' };
+var moodHistory = JSON.parse(localStorage.getItem('tca-history') || '[]');
+
+var affirmations = {
+  anorexie: [
+    "Tu mérites de prendre soin de toi, pas de toi-même en moins.",
+    "Ton corps fait de son mieux pour toi chaque jour.",
+    "Guérir n'est pas linéaire. Chaque pas compte, même les tout petits.",
+    "Tu as plus de force en toi que tu ne le crois.",
+    "Tu mérites d'être nourrie — de douceur, d'amour, de vie."
+  ],
+  boulimie: [
+    "Tu n'es pas définie par tes moments difficiles.",
+    "La honte ne t'appartient pas — tu te bats, et c'est courageux.",
+    "Tu as le droit d'être en paix avec toi-même.",
+    "Chaque jour sans honte est une victoire.",
+    "Tu mérites la bienveillance que tu donnes aux autres."
+  ],
+  hyperphagie: [
+    "Tes émotions méritent d'être entendues, pas noyées.",
+    "Tu es bien plus que tes comportements alimentaires.",
+    "Prendre soin de soi, c'est aussi écouter ce dont tu as vraiment besoin.",
+    "Tu mérites la douceur, surtout dans les moments difficiles.",
+    "Chaque moment de conscience est un pas vers toi-même."
+  ],
+  orthorexie: [
+    "Il n'existe pas de perfection alimentaire — seulement de la vie.",
+    "Tu peux te faire confiance, même sans tout contrôler.",
+    "La liberté autour de la nourriture est possible pour toi.",
+    "La santé, c'est aussi la paix dans ton esprit.",
+    "Tu mérites de vivre sans règles qui t'emprisonnent."
+  ],
+  defaut: [
+    "Tu es plus forte que tu ne le crois en ce moment.",
+    "Chaque journée est une nouvelle chance de te traiter avec douceur.",
+    "Tu mérites amour et bienveillance — à commencer par toi-même.",
+    "Être en train de guérir, c'est déjà avancer.",
+    "Tu n'es pas seule dans ce chemin.",
+    "Ton histoire mérite d'être entendue avec compassion.",
+    "Aujourd'hui, tu es exactement là où tu dois être."
+  ]
+};
+
+var affIdx = {};
+var breathRunning = false;
+var breathTimer = null;
+var breathPhase = 0;
+
+document.querySelectorAll('.tag').forEach(function(t) {
+  t.addEventListener('click', function() {
+    var group = this.closest('[id^="tags"]');
+    var multi = group.id === 'tags-trouble' || group.id === 'tags-besoin';
+    if (multi) { this.classList.toggle('selected'); }
+    else { group.querySelectorAll('.tag').forEach(function(x){ x.classList.remove('selected'); }); this.classList.add('selected'); }
+  });
+});
+
+function startApp() {
+  var trouble = [];
+  document.querySelectorAll('#tags-trouble .tag.selected').forEach(function(t){ trouble.push(t.dataset.v); });
+  var dEl = document.querySelector('#tags-duree .tag.selected');
+  var besoin = [];
+  document.querySelectorAll('#tags-besoin .tag.selected').forEach(function(t){ besoin.push(t.dataset.v); });
+  var mot = document.getElementById('mot-jour').value.trim();
+  profile = { trouble: trouble.length ? trouble : ['defaut'], duree: dEl ? dEl.dataset.v : '', besoin: besoin, mot: mot };
+  localStorage.setItem('tca-profile', JSON.stringify(profile));
+  var d = new Date();
+  document.getElementById('home-date').textContent = d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  document.getElementById('home-greeting').textContent = mot ? 'Bonjour — tu m\'as dit : "' + mot + '" 🌿' : 'Bonjour 🌿';
+  document.getElementById('daily-msg').textContent = getDailyMsg();
+  document.getElementById('affirmation-txt').textContent = getAffirmation();
+  renderHistory();
+  goTo('home');
+}
+
+function getPool() {
+  var t = profile.trouble[0] || 'defaut';
+  return affirmations[t] || affirmations.defaut;
+}
+
+function getDailyMsg() {
+  var pool = getPool();
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function getAffirmation() {
+  var pool = getPool();
+  var t = profile.trouble[0] || 'defaut';
+  if (!affIdx[t]) affIdx[t] = 0;
+  return pool[affIdx[t] % pool.length];
+}
+
+function newAffirmation() {
+  var t = profile.trouble[0] || 'defaut';
+  if (!affIdx[t]) affIdx[t] = 0;
+  affIdx[t]++;
+  document.getElementById('affirmation-txt').textContent = getAffirmation();
+}
+
+function selectMood(btn) {
+  document.querySelectorAll('.mood-btn').forEach(function(b){ b.classList.remove('selected'); });
+  btn.classList.add('selected');
+  document.getElementById('mood-note-zone').style.display = 'block';
+  document.getElementById('mood-saved').style.display = 'none';
+}
+
+function saveMood() {
+  var mood = document.querySelector('.mood-btn.selected');
+  if (!mood) return;
+  var note = document.getElementById('mood-note').value;
+  var labels = { 'tres-bien':'Très bien 😊','bien':'Bien 🙂','moyen':'Moyen 😐','difficile':'Difficile 😔','tres-difficile':'Très difficile 😢' };
+  var entry = { date: new Date().toLocaleDateString('fr-FR'), mood: mood.dataset.mood, label: labels[mood.dataset.mood], note: note };
+  moodHistory.unshift(entry);
+  localStorage.setItem('tca-history', JSON.stringify(moodHistory));
+  document.getElementById('mood-note-zone').style.display = 'none';
+  document.getElementById('mood-saved').style.display = 'block';
+  renderHistory();
+}
+
+function renderHistory() {
+  var el = document.getElementById('history-list');
+  if (!moodHistory.length) { el.innerHTML = '<p class="muted" style="margin-top:1rem">Pas encore d\'entrées. Reviens chaque jour !</p>'; return; }
+  var cols = { 'tres-bien':'#1D9E75','bien':'#1D9E75','moyen':'#BA7517','difficile':'#D85A30','tres-difficile':'#A32D2D' };
+  el.innerHTML = moodHistory.map(function(h) {
+    return '<div class="history-row"><span class="dot" style="background:' + (cols[h.mood]||'#999') + '"></span><span style="flex:1">' + h.label + '</span><span class="muted">' + h.date + '</span></div>' + (h.note ? '<p class="muted" style="padding:4px 0 8px 16px;font-style:italic">' + h.note + '</p>' : '');
+  }).join('');
+}
+
+function goTo(screen) {
+  document.querySelectorAll('.screen').forEach(function(s){ s.classList.remove('active'); });
+  document.querySelectorAll('.nav-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.getElementById('s-' + screen).classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(function(b){ if(b.textContent.toLowerCase().includes(screen.slice(0,4))) b.classList.add('active'); });
+}
+
+function startBreath() {
+  if (breathRunning) {
+    clearTimeout(breathTimer); breathRunning = false;
+    document.getElementById('breath-circle').style.transform = 'scale(1)';
+    document.getElementById('breath-label').textContent = 'Commencer';
+    document.getElementById('breath-instruction').textContent = 'Appuie pour démarrer';
+    return;
+  }
+  breathRunning = true; breathPhase = 0; runBreath();
+}
+
+function runBreath() {
+  if (!breathRunning) return;
+  var phases = [
+    { label:'Inspire', instr:'Inspire lentement par le nez...', scale:'scale(1.35)', dur:4000 },
+    { label:'Tiens', instr:'Retiens doucement...', scale:'scale(1.35)', dur:4000 },
+    { label:'Expire', instr:'Expire lentement par la bouche...', scale:'scale(1)', dur:6000 }
+  ];
+  var p = phases[breathPhase % 3];
+  document.getElementById('breath-label').textContent = p.label;
+  document.getElementById('breath-instruction').textContent = p.instr;
+  document.getElementById('breath-circle').style.transform = p.scale;
+  breathPhase++;
+  breathTimer = setTimeout(runBreath, p.dur);
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(function(){});
+}
+
+renderHistory();
+</script>
+</body>
+</html>
