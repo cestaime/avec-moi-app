@@ -1,0 +1,9 @@
+{
+  "name": "Avec moi — TCA",
+  "short_name": "Avec moi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#7F77DD",
+  "icons": []
+}
